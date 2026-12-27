@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stacja pogodowa</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,"Segoe UI",sans-serif;color:#fff;min-height:100vh;background:#0b1026;padding:24px 16px}
+.sky{position:fixed;inset:0;z-index:-3;opacity:0;transition:opacity 2s}
+.sky.on{opacity:1}
+#night{background:linear-gradient(160deg,#060a1c,#171d4a 55%,#2d1b4e)}
+#dawn{background:linear-gradient(160deg,#26285c,#7b3f74 55%,#b5623f)}
+#day{background:linear-gradient(160deg,#0f4c8f,#1f7fc4 55%,#146c8c)}
+.blob{position:fixed;width:48vmax;height:48vmax;border-radius:50%;filter:blur(80px);opacity:.28;z-index:-2;
+ animation:drift 22s ease-in-out infinite alternate}
+.b1{background:#7c5cff;top:-18vmax;left:-12vmax}
+.b2{background:#00d4c0;bottom:-22vmax;right:-14vmax;animation-delay:-11s}
+@keyframes drift{to{transform:translate(12vmax,8vmax) scale(1.2)}}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+main{max-width:1120px;margin:auto;display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.card{background:#ffffff14;border:1px solid #ffffff26;border-radius:24px;padding:22px;
+ backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px #0003;
+ animation:rise .7s both;transition:transform .25s,background .25s;min-width:0}
+.card:hover{transform:translateY(-4px);background:#ffffff1f}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+.hero{grid-column:span 12;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+#clock{font-size:clamp(3.2rem,9vw,6.5rem);font-weight:200;line-height:1.05;font-variant-numeric:tabular-nums;text-shadow:0 0 32px #fff5}
+#greet{font-size:1.15rem;opacity:.9}#date{opacity:.75}
+.summary{display:flex;align-items:center;gap:16px;max-width:360px}
+#mood{font-size:4rem;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+#tip{font-size:1.15rem}
+.gaugeCard{grid-column:span 4;text-align:center}
+.gauge{position:relative;width:min(100%,220px);aspect-ratio:1;margin:auto}
+.gauge svg{width:100%;height:100%;transform:rotate(135deg)}
+.gauge circle{fill:none;stroke-width:8;stroke-linecap:round;stroke-dasharray:198 264}
+.gauge .bg{stroke:#ffffff1f}
+.gauge .fg{stroke-dashoffset:198;transition:stroke-dashoffset 1.2s,stroke 1.2s;filter:drop-shadow(0 0 4px currentColor)}
+.center{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.center b{font-size:2.6rem;font-weight:600;font-variant-numeric:tabular-nums}
+.lbl{opacity:.7;font-size:.85rem}
+.stats{grid-column:span 4;display:grid;grid-template-columns:1fr 1fr;gap:18px;align-content:center;text-align:center}
+.stats b{display:block;font-size:1.7rem;font-weight:600}
+.chartCard{grid-column:span 6}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.plot{position:relative;height:170px;margin:14px 44px 0 0}
+.plot svg{width:100%;height:100%;overflow:visible}
+.plot span{position:absolute;right:-44px;font-size:.75rem;opacity:.7;transform:translateY(-50%)}
+.tabs{grid-column:span 12;display:flex;justify-content:center;gap:8px}
+button{font:inherit;color:#fff;background:#ffffff14;border:1px solid #ffffff30;border-radius:99px;padding:8px 18px;cursor:pointer}
+button.on{background:#fff;color:#1c2259}
+footer{grid-column:span 12;text-align:center;opacity:.7;font-size:.82rem}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7dffb0;margin-right:6px;animation:pulse 1.6s infinite}
+footer.off .dot{background:#ff6b6b}
+@keyframes pulse{50%{opacity:.25}}
+@media(max-width:820px){.gaugeCard{grid-column:span 6;padding:14px}.stats,.chartCard{grid-column:span 12}.center b{font-size:2rem}.hero{justify-content:center;text-align:center}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="sky on" id="night"></div><div class="sky" id="dawn"></div><div class="sky" id="day"></div>
+<div class="blob b1"></div><div class="blob b2"></div>
+<canvas id="fx"></canvas>
+<main>
+ <header class="card hero">
+  <div><div id="greet">Witaj</div><div id="clock">--:--:--</div><div id="date"></div></div>
+  <div class="summary"><div id="mood">⏳</div><div id="tip">Czekam na dane...</div></div>
+ </header>
+ <section class="card gaugeCard">
+  <div class="gauge"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><circle class="fg" id="rt" cx="50" cy="50" r="42"/></svg>
+  <div class="center"><b id="t">--</b><span class="lbl">Temperatura</span></div></div>
+ </section>
+ <section class="card gaugeCard">
+  <div class="gauge"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><circle class="fg" id="rh" cx="50" cy="50" r="42"/></svg>
+  <div class="center"><b id="h">--</b><span class="lbl">Wilgotność</span></div></div>
+ </section>
+ <section class="card stats">
+  <div><b id="feel">--</b><span class="lbl">Odczuwalna</span></div>
+  <div><b id="dew">--</b><span class="lbl">Punkt rosy</span></div>
+  <div><b id="tmin">--</b><span class="lbl">Minimum od startu</span></div>
+  <div><b id="tmax">--</b><span class="lbl">Maksimum od startu</span></div>
+ </section>
+ <div class="tabs"><button id="bLive" class="on">Na żywo</button><button id="bDay">24 godziny</button></div>
+ <section class="card chartCard"><div class="head"><span>Temperatura</span><span class="lbl range"></span></div><div class="plot" id="ct"></div></section>
+ <section class="card chartCard"><div class="head"><span>Wilgotność</span><span class="lbl range"></span></div><div class="plot" id="ch"></div></section>
+ <footer id="foot"><span class="dot"></span><span id="status">Łączenie...</span></footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const TZ='Europe/Warsaw';
+let offset=0,hour=12,mode='live',last=null;
+const liveT=[],liveH=[];
+
+function tick(){
+ const d=new Date(Date.now()+offset);
+ $('clock').textContent=d.toLocaleTimeString('pl-PL',{timeZone:TZ,hour12:false});
+ $('date').textContent=d.toLocaleDateString('pl-PL',{timeZone:TZ,weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',hourCycle:'h23'}).format(d));
+ $('greet').textContent=hour<5?'Dobrej nocy 🌙':hour<18?'Dzień dobry ☀️':'Dobry wieczór ✨';
+ const sky=hour>=9&&hour<16?'day':(hour>=6&&hour<9)||(hour>=16&&hour<19)?'dawn':'night';
+ for(const s of ['night','dawn','day'])$(s).classList.toggle('on',s===sky);
+}
+setInterval(tick,500);tick();
+
+function ring(id,frac,color){
+ const e=$(id);
+ e.style.strokeDashoffset=198*(1-Math.max(0,Math.min(1,frac)));
+ e.style.stroke=e.style.color=color;
+}
+
+function chart(id,a,color,unit){
+ const box=$(id),range=box.parentNode.querySelector('.range');
+ const v=a.filter(x=>x!==null);
+ if(v.length<2){
+  range.textContent='';
+  box.innerHTML='<div class="lbl">'+(mode==='live'?'Zbieram dane...':'Drugi punkt pojawi się po 10 minutach od startu')+'</div>';
+  return;
+ }
+ const lo=Math.min(...v),hi=Math.max(...v),min=lo-.5,max=hi+.5;
+ const Y=y=>100-(y-min)/(max-min)*100;
+ let line='',area='',seg=[];
+ const flush=()=>{
+  if(seg.length){
+   const p=seg.map(s=>s.join(' ')).join('L');
+   line+='M'+p;area+='M'+seg[0][0]+' 100L'+p+'L'+seg[seg.length-1][0]+' 100Z';
+  }
+  seg=[];
+ };
+ a.forEach((y,i)=>{if(y===null)flush();else seg.push([(i*300/(a.length-1)).toFixed(1),Y(y).toFixed(1)]);});
+ flush();
+ const marks=[hi,(hi+lo)/2,lo];
+ box.innerHTML='<svg viewBox="0 0 300 100" preserveAspectRatio="none"><defs><linearGradient id="g'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+color+'" stop-opacity=".45"/><stop offset="1" stop-color="'+color+'" stop-opacity="0"/></linearGradient></defs>'
+  +marks.map(m=>'<path d="M0 '+Y(m)+'H300" stroke="#fff" stroke-opacity=".12" vector-effect="non-scaling-stroke"/>').join('')
+  +'<path d="'+area+'" fill="url(#g'+id+')"/><path d="'+line+'" fill="none" stroke="'+color+'" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>'
+  +[...new Set([hi,lo])].map(m=>'<span style="top:'+Y(m)+'%">'+m.toFixed(1)+unit+'</span>').join('');
+ range.textContent=mode==='live'?'ostatnie '+a.length+' odczytów':'od '+Math.round((a.length-1)*10/6)/10+' h do teraz';
+}
+
+function charts(){
+ if(!last)return;
+ chart('ct',mode==='live'?liveT:last.ht,'#ffb38a','°');
+ chart('ch',mode==='live'?liveH:last.hh,'#8fe3ff','%');
+}
+function setMode(m){
+ mode=m;
+ $('bLive').classList.toggle('on',m==='live');
+ $('bDay').classList.toggle('on',m==='day');
+ charts();
+}
+$('bLive').onclick=()=>setMode('live');
+$('bDay').onclick=()=>setMode('day');
+
+function advice(t,h){
+ if(h>65)return['💧','Wilgotno. Warto przewietrzyć.'];
+ if(h<35)return['🌵','Sucho. Przyda się nawilżacz i szklanka wody.'];
+ if(t<18)return['🥶','Chłodno. Czas na sweter i herbatę.'];
+ if(t>26)return['🥵','Gorąco. Pij dużo wody.'];
+ return['😊','Idealnie. Komfort w pełni.'];
+}
+
+function show(d){
+ last=d;
+ const f=(x,u)=>x===null?'--':x.toFixed(1)+u;
+ $('t').textContent=f(d.t,'°');$('h').textContent=f(d.h,'%');
+ $('feel').textContent=f(d.feel,'°');$('dew').textContent=f(d.dew,'°');
+ $('tmin').textContent=f(d.tmin,'°');$('tmax').textContent=f(d.tmax,'°');
+ liveT.push(d.t);liveH.push(d.h);
+ if(liveT.length>60){liveT.shift();liveH.shift();}
+ if(d.t!==null){
+  ring('rt',d.t/40,d.t<18?'#6ecbff':d.t<=26?'#7dffb0':'#ff8a65');
+  ring('rh',d.h/100,d.h<35?'#ffd166':d.h<=65?'#7dffb0':'#6ecbff');
+  const[m,tip]=advice(d.t,d.h);$('mood').textContent=m;$('tip').textContent=tip;
+ }else{$('mood').textContent='⚠️';$('tip').textContent='Brak odczytu z czujnika DHT22.';}
+ charts();
+}
+
+let online=false;
+function status(){
+ const age=last&&last.epoch?Math.max(0,Math.round(Date.now()/1000-last.epoch)):null;
+ const ok=online&&last&&(age===null||age<45);
+ $('foot').className=ok?'':'off';
+ $('status').textContent=!key?'Brakuje kodu: dopisz #TwojKod na końcu adresu'
+  :!online?'Łączenie z internetem...'
+  :!last?'Czekam na stację (sprawdź kod i zasilanie)'
+  :ok?'Stacja online'
+  :'Stacja milczy, ostatni odczyt '+(age<3600?Math.round(age/60)+' min':Math.round(age/3600)+' h')+' temu';
+}
+
+const key=decodeURIComponent(location.hash.slice(1));
+addEventListener('hashchange',()=>location.reload());
+if(key&&window.mqtt){
+ const client=mqtt.connect('wss://broker.hivemq.com:8884/mqtt');
+ client.on('connect',()=>{online=true;client.subscribe('stacja-pogodowa/'+key);status();});
+ client.on('close',()=>{online=false;status();});
+ client.on('message',(_,msg)=>{try{show(JSON.parse(msg.toString()));status();}catch(e){}});
+}
+setInterval(status,5000);status();
+
+const c=$('fx'),x=c.getContext('2d');
+let W,H,P=[];
+function size(){
+ W=c.width=innerWidth;H=c.height=innerHeight;
+ P=Array.from({length:Math.min(110,W/11|0)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.7+.4,v:Math.random()*.25+.05,p:Math.random()*6}));
+}
+addEventListener('resize',size);size();
+(function draw(ms){
+ x.clearRect(0,0,W,H);
+ for(const p of P){
+  p.y-=p.v;if(p.y<0){p.y=H;p.x=Math.random()*W;}
+  x.globalAlpha=.2+.55*Math.abs(Math.sin((ms||0)/900+p.p));
+  x.fillStyle=hour>=6&&hour<19?'#fff3b0':'#fff';
+  x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();
+ }
+ requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>

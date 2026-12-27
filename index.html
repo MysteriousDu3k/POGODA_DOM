@@ -6,287 +6,373 @@
 <title>Stacja pogodowa</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,"Segoe UI",sans-serif;color:#fff;min-height:100vh;background:#0b1026;padding:24px 16px}
-.sky{position:fixed;inset:0;z-index:-3;opacity:0;transition:opacity 2s}
-.sky.on{opacity:1}
-#night{background:linear-gradient(160deg,#060a1c,#171d4a 55%,#2d1b4e)}
-#dawn{background:linear-gradient(160deg,#26285c,#7b3f74 55%,#b5623f)}
-#day{background:linear-gradient(160deg,#0f4c8f,#1f7fc4 55%,#146c8c)}
-.blob{position:fixed;width:48vmax;height:48vmax;border-radius:50%;filter:blur(80px);opacity:.28;z-index:-2;
- animation:drift 22s ease-in-out infinite alternate}
-.b1{background:#7c5cff;top:-18vmax;left:-12vmax}
-.b2{background:#00d4c0;bottom:-22vmax;right:-14vmax;animation-delay:-11s}
-@keyframes drift{to{transform:translate(12vmax,8vmax) scale(1.2)}}
-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
-main{max-width:1120px;margin:auto;display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
-.card{background:#ffffff14;border:1px solid #ffffff26;border-radius:24px;padding:22px;
- backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px #0003;
- animation:rise .7s both;transition:transform .25s,background .25s;min-width:0}
-.card:hover{transform:translateY(-4px);background:#ffffff1f}
-@keyframes rise{from{opacity:0;transform:translateY(24px)}}
-.hero{grid-column:span 12;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
-#clock{font-size:clamp(3.2rem,9vw,6.5rem);font-weight:200;line-height:1.05;font-variant-numeric:tabular-nums;text-shadow:0 0 32px #fff5}
-#greet{font-size:1.15rem;opacity:.9}#date{opacity:.75}
-.summary{display:flex;align-items:center;gap:16px;max-width:360px}
-#mood{font-size:4rem;animation:bob 3s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-8px)}}
-#tip{font-size:1.15rem}
-.gaugeCard{grid-column:span 4;text-align:center}
-.gauge{position:relative;width:min(100%,220px);aspect-ratio:1;margin:auto}
-.gauge svg{width:100%;height:100%;transform:rotate(135deg)}
-.gauge circle{fill:none;stroke-width:8;stroke-linecap:round;stroke-dasharray:198 264}
-.gauge .bg{stroke:#ffffff1f}
-.gauge .fg{stroke-dashoffset:198;transition:stroke-dashoffset 1.2s,stroke 1.2s;filter:drop-shadow(0 0 4px currentColor)}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#eef1fb;min-height:100vh;padding:16px 12px 28px;
+ background:linear-gradient(165deg,#221c48,#1b2143 45%,#17344a)}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+main{max-width:760px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{position:relative;min-width:0;border-radius:28px;padding:16px;border:1px solid #ffffff30;
+ background:linear-gradient(160deg,#ffffff24,#ffffff0a 40%,#ffffff12);
+ box-shadow:inset 0 1px 1px #fff6,inset 0 -10px 24px #0002,0 14px 34px #0006;
+ backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:rise .7s both}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}}
+.wide{grid-column:1/-1}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid #ffffff2e;background:#ffffff14;border-radius:99px;box-shadow:inset 0 1px 1px #fff4}
+button.on{background:linear-gradient(#ffd27a44,#c8812b55);border-color:#ffc966;color:#ffe6b0;box-shadow:0 0 14px #ffb84d66,inset 0 1px 1px #fff6}
+/* niebo */
+.hero{height:520px;overflow:hidden;text-align:center;padding:0}
+#scene{position:absolute;inset:0;background:linear-gradient(#0d1533,#39456f);transition:background 3s}
+.badge,.switch{position:absolute;top:16px;z-index:4;font-size:.78rem}
+.badge{left:16px;padding:6px 12px;border-radius:99px;border:1px solid #ffffff2e;background:#0003}
+.badge i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#6ee787;margin-right:6px;box-shadow:0 0 8px #6ee787}
+.badge.off i{background:#ff7b72;box-shadow:0 0 8px #ff7b72}
+.switch{right:16px;display:flex;padding:3px;border-radius:99px;border:1px solid #ffffff2e;background:#0003}
+.switch button{border-color:transparent;background:none;box-shadow:none;padding:4px 14px;font-weight:600}
+.switch button.on{background:linear-gradient(#ffd27a44,#c8812b55);border-color:#ffc966}
+.info{position:relative;z-index:3;padding-top:56px;text-shadow:0 3px 12px #000a}
+#greet{font-size:1.5rem}
+#clock{font-size:clamp(3.4rem,17vw,6rem);font-weight:750;line-height:1.1;font-variant-numeric:tabular-nums;
+ background:linear-gradient(#fff 45%,#c9cede);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 5px 6px #0008)}
+#date{font-size:1.15rem;opacity:.85}
+#orbit{position:absolute;left:10%;right:10%;top:265px;bottom:165px;z-index:1}
+#orb{position:absolute;width:86px;height:86px;margin:-43px;border-radius:50%;transition:left 1s,top 1s}
+#orb.sun{background:radial-gradient(circle,#fffbe0 0 35%,#ffd34d 62%,#ff9d2e);box-shadow:0 0 46px 18px #ffc24a99}
+#orb.sun:before{content:"";position:absolute;inset:-32px;border-radius:50%;background:repeating-conic-gradient(#ffd96699 0 8deg,#0000 8deg 30deg);
+ -webkit-mask:radial-gradient(circle,#0000 0 48%,#000 50%,#0000 72%);mask:radial-gradient(circle,#0000 0 48%,#000 50%,#0000 72%);animation:spin 30s linear infinite}
+#orb.moon{background:radial-gradient(circle at 62% 36%,#9aa3b8aa 0 9%,#0000 15%),radial-gradient(circle at 36% 58%,#9aa3b899 0 13%,#0000 20%),radial-gradient(circle at 63% 70%,#a8b0c499 0 8%,#0000 13%),radial-gradient(circle at 40% 32%,#fff,#dfe5f2 55%,#b9c2d8);box-shadow:0 0 40px 14px #cdd8ff55}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cloud{position:absolute;z-index:2;width:230px;height:64px;border-radius:64px;background:#aab6d8;opacity:.22;filter:blur(3px);left:-260px;animation:sail 90s linear infinite}
+.cloud:before,.cloud:after{content:"";position:absolute;border-radius:50%;background:inherit}
+.cloud:before{width:110px;height:110px;left:38px;top:-52px}.cloud:after{width:78px;height:78px;left:122px;top:-30px}
+@keyframes sail{to{left:110%}}
+#hills{position:absolute;left:0;bottom:0;width:100%;height:110px;z-index:2}
+.times{position:absolute;left:18px;right:18px;bottom:78px;z-index:3;display:flex;justify-content:space-between}
+.times span{padding:7px 14px;border-radius:99px;border:1px solid #ffffff30;background:#1d264699;box-shadow:inset 0 1px 1px #fff4}
+#progress{position:absolute;left:22px;right:22px;bottom:14px;height:58px;z-index:3;border:0;background:none;box-shadow:none;border-radius:0}
+#progress svg{position:absolute;left:0;top:0;width:100%;height:34px;overflow:visible}
+#marker{position:absolute;width:18px;height:18px;margin:-9px;border-radius:50%;background:#ffd166;box-shadow:0 0 14px 5px #ffb84d99}
+#progress.night{opacity:.7}#progress.night #marker{background:#dfe5ff;box-shadow:0 0 12px 4px #b8c4ff88}
+#progText{position:absolute;left:0;right:0;bottom:0;font-size:.8rem}
+/* ciekawostki */
+.thead{display:flex;justify-content:space-between;align-items:center;gap:8px;opacity:.75;font-size:.95rem}
+#fav{width:36px;height:36px;border-radius:12px;flex:none;font-size:1.1rem}
+.pills{display:flex;gap:8px;overflow-x:auto;padding:12px 2px;scrollbar-width:thin}
+.pills button{padding:6px 14px;white-space:nowrap;font-size:.88rem}
+#factBox{display:flex;align-items:center;gap:16px;min-height:92px;cursor:pointer}
+.cup{font-size:3.2rem}
+#tip{font-size:1.25rem;line-height:1.4;transition:opacity .35s,transform .35s}
+#tip.out{opacity:0;transform:translateY(10px)}
+/* wskazniki */
+.tag{position:absolute;left:14px;top:12px;font-size:.72rem;padding:3px 10px;border-radius:99px;background:#0003;border:1px solid #ffffff26;opacity:.8}
+.gauge{position:relative;width:min(100%,250px);aspect-ratio:1;margin:18px auto 0}
+.gauge svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(135deg);overflow:visible}
+.gauge circle{fill:none;stroke-linecap:round;stroke-dasharray:198 264}
+.gauge .bg{stroke:#0005;stroke-width:11}
+.gauge .fg{stroke-width:8;stroke-dashoffset:198;transition:stroke-dashoffset 1.2s,stroke 1s;filter:drop-shadow(0 0 4px currentColor)}
+.glass{position:absolute;inset:17%;border-radius:50%;border:1px solid #ffffff30;background:radial-gradient(circle at 35% 25%,#ffffff33,#ffffff08 45%,#0002);box-shadow:inset 0 2px 3px #fff5,0 8px 20px #0006}
 .center{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center}
-.center b{font-size:2.6rem;font-weight:600;font-variant-numeric:tabular-nums}
+.center b{font-size:clamp(1.55rem,6.5vw,2.6rem);font-variant-numeric:tabular-nums;white-space:nowrap}
+.trend{font-size:.8em;margin-left:3px}.up{color:#ff8a65}.down{color:#6ecbff}.flat{color:#c5cbe0}
 .lbl{opacity:.7;font-size:.85rem}
-.stats{grid-column:span 4;display:grid;grid-template-columns:1fr 1fr;gap:18px;align-content:center;text-align:center}
-.stats b{display:block;font-size:1.7rem;font-weight:600}
-.chartCard{grid-column:span 6}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:16px;text-align:center}
+.stats b{display:block;font-size:1.6rem}
+.tabs{display:flex;justify-content:center;gap:8px}.tabs button{padding:8px 18px}
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.plot{position:relative;height:170px;margin:14px 44px 0 0}
+.plot{position:relative;height:140px;margin:14px 48px 0 0}
 .plot svg{width:100%;height:100%;overflow:visible}
-.plot span{position:absolute;right:-44px;font-size:.75rem;opacity:.7;transform:translateY(-50%)}
-.tabs{grid-column:span 12;display:flex;justify-content:center;gap:8px}
-button{font:inherit;color:#fff;background:#ffffff14;border:1px solid #ffffff30;border-radius:99px;padding:8px 18px;cursor:pointer}
-button.on{background:#fff;color:#1c2259}
-footer{grid-column:span 12;text-align:center;opacity:.7;font-size:.82rem}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7dffb0;margin-right:6px;animation:pulse 1.6s infinite}
-footer.off .dot{background:#ff6b6b}
-@keyframes pulse{50%{opacity:.25}}
-@media(max-width:820px){.gaugeCard{grid-column:span 6;padding:14px}.stats,.chartCard{grid-column:span 12}.center b{font-size:2rem}.hero{justify-content:center;text-align:center}}
+.plot span{position:absolute;right:-48px;font-size:.75rem;opacity:.7;transform:translateY(-50%)}
+footer{text-align:center;opacity:.75;font-size:.82rem}
+@media(max-width:560px){.card{border-radius:24px}.gaugeCard{padding:10px}.glass{inset:15%}.stats b{font-size:1.4rem}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 
-.hero{position:relative;overflow:hidden;min-height:420px;align-items:flex-start;padding:24px 30px}
-.hero .info{position:relative;z-index:3;width:100%;text-align:center;text-shadow:0 2px 12px #0008}
-#scene{position:absolute;inset:0;width:100%;height:100%;z-index:0;transition:background 3s}
-#orbit{position:absolute;left:6%;right:6%;top:220px;bottom:62px;z-index:1;pointer-events:none}
-#orb{position:absolute;width:74px;height:74px;margin:-37px;border-radius:50%;transition:left 1s,top 1s}
-#orb.sun{background:radial-gradient(circle,#fffbe0 0 35%,#ffd34d 62%,#ff9d2e);box-shadow:0 0 40px 16px #ffc24a99;animation:glow 4s ease-in-out infinite}
-#orb.sun:before{content:"";position:absolute;inset:-34px;border-radius:50%;
- background:repeating-conic-gradient(#ffd96688 0 8deg,#0000 8deg 30deg);
- -webkit-mask:radial-gradient(circle,#0000 0 48%,#000 50%,#0000 72%);mask:radial-gradient(circle,#0000 0 48%,#000 50%,#0000 72%);animation:spin 30s linear infinite}
-#orb.moon{width:56px;height:56px;margin:-28px;background:radial-gradient(circle at 35% 35%,#fff,#cfd8ff);box-shadow:0 0 34px 10px #b8c4ff66}
-#orb.moon:after{content:"";position:absolute;width:13px;height:13px;border-radius:50%;background:#aab4e0aa;left:28px;top:26px;box-shadow:-14px 10px 0 -3px #aab4e088}
-@keyframes spin{to{transform:rotate(360deg)}}@keyframes glow{50%{box-shadow:0 0 60px 28px #ffc24a66}}
-.cloud{position:absolute;width:120px;height:34px;border-radius:40px;background:#fff;opacity:.22;left:-160px;z-index:1;animation:sail 60s linear infinite}
-.cloud:before{content:"";position:absolute;width:56px;height:56px;border-radius:50%;background:inherit;left:28px;top:-26px}
-@keyframes sail{to{left:110%}}
-#hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:80px;z-index:1}
-.times{position:absolute;left:30px;right:30px;bottom:14px;z-index:2;display:flex;justify-content:space-between;font-size:.9rem}
-.trivia{grid-column:span 12;display:flex;align-items:center;gap:18px;cursor:pointer;border-color:#c9a7ff66;background:linear-gradient(120deg,#8b5cf640,#ffffff10)}
-.trivia .icon{font-size:2.6rem}
-#tip{font-size:1.2rem;line-height:1.45;transition:opacity .4s,transform .4s}
-#tip.out{opacity:0;transform:translateY(10px)}
-.card:before{content:"";display:block}.card:before{display:none}
-@media(max-width:820px){.hero{min-height:400px}#clock{font-size:3.6rem}}
+/* liquid glass */
+body{background:#141235}
+.blobs{position:fixed;inset:0;z-index:-2;overflow:hidden}
+.blobs i{position:absolute;width:62vmax;height:62vmax;border-radius:50%;animation:float 24s ease-in-out infinite alternate}
+.blobs i:nth-child(1){left:-22vmax;top:-14vmax;background:radial-gradient(#7b5cff,#0000 66%)}
+.blobs i:nth-child(2){right:-24vmax;top:22%;background:radial-gradient(#ff5fa2bb,#0000 66%);animation-delay:-8s}
+.blobs i:nth-child(3){left:-8vmax;bottom:-28vmax;background:radial-gradient(#19d3c5cc,#0000 66%);animation-delay:-16s}
+@keyframes float{to{transform:translate(14vmax,10vmax) scale(1.25)}}
+.card{--x:30%;--y:0%;border:0;border-radius:34px;background:linear-gradient(145deg,#ffffff1f,#ffffff08 45%,#ffffff14);
+ backdrop-filter:blur(22px) saturate(190%) brightness(1.08);-webkit-backdrop-filter:blur(22px) saturate(190%) brightness(1.08);
+ box-shadow:inset 0 0 22px #ffffff1c,inset 2px 3px 6px #ffffff30,inset -2px -3px 8px #ffffff18,0 18px 44px #0007}
+.card::before{content:"";display:block;position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;z-index:6;
+ background:linear-gradient(145deg,#ffffffcc,#ffffff22 28%,#ffffff0d 62%,#ffffff99);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:5;
+ background:radial-gradient(260px circle at var(--x) var(--y),#ffffff26,#0000 70%)}
+button,.badge,.switch,.times span,.tag{backdrop-filter:blur(12px) saturate(180%);-webkit-backdrop-filter:blur(12px) saturate(180%);
+ border-color:#ffffff40;box-shadow:inset 0 1px 1px #fffa,inset 0 -2px 5px #ffffff22,0 4px 12px #0004}
+button{transition:transform .2s cubic-bezier(.3,2,.5,1),background .2s}
+button:active{transform:scale(.92)}
+.switch button{box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.switch button.on,.pills button.on,.tabs button.on{box-shadow:inset 0 1px 1px #fffc,inset 0 -3px 8px #ffc96655,0 0 16px #ffb84d66}
+#progress{backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+.glass{backdrop-filter:blur(8px) saturate(170%);-webkit-backdrop-filter:blur(8px) saturate(170%);box-shadow:inset 0 3px 4px #fff8,inset 0 -6px 14px #ffffff26,0 10px 24px #0007}
 </style>
 </head>
 <body>
-<div class="sky on" id="night"></div><div class="sky" id="dawn"></div><div class="sky" id="day"></div>
-<div class="blob b1"></div><div class="blob b2"></div>
+<div class="blobs"><i></i><i></i><i></i></div>
 <canvas id="fx"></canvas>
 <main>
- <header class="card hero">
-  <div id="scene"></div><i class="cloud" style="top:200px"></i><i class="cloud" style="top:270px;animation-delay:-28s;transform:scale(.7)"></i>
-  <div id="orbit"><div id="orb" class="sun"></div></div>
-  <svg id="hills" viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M0 12Q18 2 36 11T72 9T100 8V20H0Z" fill="#141b3d" opacity=".75"/><path d="M0 17Q25 8 50 15T100 13V20H0Z" fill="#0b1029"/></svg>
-  <div class="info"><div id="greet">Witaj</div><div id="clock">--:--:--</div><div id="date"></div></div>
-  <div class="times"><span id="rise"></span><span id="set"></span></div>
- </header>
- <section class="card trivia" id="trivia" title="Kliknij po następną"><div class="icon">☕</div><div><div class="lbl">Ciekawostka o „Przyjaciołach” · kliknij po następną</div><div id="tip"></div></div></section>
- <section class="card gaugeCard">
-  <div class="gauge"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><circle class="fg" id="rt" cx="50" cy="50" r="42"/></svg>
-  <div class="center"><b id="t">--</b><span class="lbl">Temperatura</span></div></div>
- </section>
- <section class="card gaugeCard">
-  <div class="gauge"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><circle class="fg" id="rh" cx="50" cy="50" r="42"/></svg>
-  <div class="center"><b id="h">--</b><span class="lbl">Wilgotność</span></div></div>
- </section>
- <section class="card stats">
-  <div><b id="feel">--</b><span class="lbl">Odczuwalna</span></div>
-  <div><b id="dew">--</b><span class="lbl">Punkt rosy</span></div>
-  <div><b id="tmin">--</b><span class="lbl">Minimum od startu</span></div>
-  <div><b id="tmax">--</b><span class="lbl">Maksimum od startu</span></div>
- </section>
- <div class="tabs"><button id="bLive" class="on">Na żywo</button><button id="bDay">24 godziny</button></div>
- <section class="card chartCard"><div class="head"><span>Temperatura</span><span class="lbl range"></span></div><div class="plot" id="ct"></div></section>
- <section class="card chartCard"><div class="head"><span>Wilgotność</span><span class="lbl range"></span></div><div class="plot" id="ch"></div></section>
- <footer id="foot"><span class="dot"></span><span id="status">Łączenie...</span></footer>
+<header class="card hero wide">
+ <div id="scene"></div>
+ <div class="badge" id="badge"><i></i><span>DOM</span></div>
+ <div class="switch"><button id="sHome">DOM</button><button id="sOut">ULICA</button></div>
+ <i class="cloud" style="top:300px"></i><i class="cloud" style="top:350px;animation-delay:-45s"></i><i class="cloud" style="top:250px;animation-delay:-70s;transform:scale(.6)"></i>
+ <div id="orbit"><div id="orb" class="moon"></div></div>
+ <svg id="hills" viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M0 11Q18 2 36 11T72 9T100 8V20H0Z" fill="#141b3d" opacity=".7"/><path d="M0 16Q25 8 50 14T100 13V20H0Z" fill="#0d1330"/></svg>
+ <div class="info"><div id="greet">Witaj</div><div id="clock">--:--:--</div><div id="date"></div></div>
+ <div class="times"><span id="rise"></span><span id="set"></span></div>
+ <button id="progress" aria-label="Postęp dnia"><svg viewBox="0 0 100 34" preserveAspectRatio="none"><path id="track" fill="none" stroke="#ffffff55" stroke-width="4" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path id="done" fill="none" stroke="#ffab4a" stroke-width="4" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><div id="marker"></div><div id="progText"></div></button>
+</header>
+<section class="card wide">
+ <div class="thead"><span id="factTitle"></span><button id="fav" title="Dodaj do ulubionych">☆</button></div>
+ <div class="pills" id="pills"></div>
+ <div id="factBox" title="Kliknij po następną"><div class="cup">☕</div><div id="tip"></div></div>
+</section>
+<section class="card gaugeCard"><span class="tag src">DOM</span>
+ <div class="gauge"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><circle class="fg" id="rt" cx="50" cy="50" r="42"/></svg><div class="glass"></div>
+ <div class="center"><b><span id="t">--</span><span class="trend" id="tt"></span></b><span class="lbl">Temperatura</span></div></div></section>
+<section class="card gaugeCard"><span class="tag src">DOM</span>
+ <div class="gauge"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><circle class="fg" id="rh" cx="50" cy="50" r="42"/></svg><div class="glass"></div>
+ <div class="center"><b><span id="h">--</span><span class="trend" id="th"></span></b><span class="lbl">Wilgotność</span></div></div></section>
+<section class="card stats wide">
+ <div><b id="feel">--</b><span class="lbl">Odczuwalna</span></div>
+ <div><b id="dew">--</b><span class="lbl">Punkt rosy</span></div>
+ <div><b id="tmin">--</b><span class="lbl minL">Minimum</span></div>
+ <div><b id="tmax">--</b><span class="lbl maxL">Maksimum</span></div>
+</section>
+<div class="tabs wide"><button id="bLive" class="on">Na żywo</button><button id="bDay">24 godziny</button></div>
+<section class="card wide"><div class="head"><span>Temperatura <span class="lbl src">DOM</span></span><span class="lbl range"></span></div><div class="plot" id="ct"></div></section>
+<section class="card wide"><div class="head"><span>Wilgotność <span class="lbl src">DOM</span></span><span class="lbl range"></span></div><div class="plot" id="ch"></div></section>
+<footer class="wide" id="status">Łączenie...</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const TZ='Europe/Warsaw';
-let offset=0,hour=12,mode='live',last=null;
+const TZ='Europe/Warsaw',LAT=52.23,LON=21.01;
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let offset=0,source=store.get('source','home'),mode='live';
+let home=store.get('home',null),out=store.get('out',null),homeOk=false,outOk=false;
 const liveT=[],liveH=[];
+const clockText=(t,o)=>new Date(t).toLocaleTimeString('pl-PL',Object.assign({timeZone:TZ,hour:'2-digit',minute:'2-digit'},o));
 
-function tick(){
- const d=new Date(Date.now()+offset);
- $('clock').textContent=d.toLocaleTimeString('pl-PL',{timeZone:TZ,hour12:false});
- $('date').textContent=d.toLocaleDateString('pl-PL',{timeZone:TZ,weekday:'long',day:'numeric',month:'long',year:'numeric'});
- hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',hourCycle:'h23'}).format(d));
- $('greet').textContent=hour<5?'Dobrej nocy 🌙':hour<18?'Dzień dobry ☀️':'Dobry wieczór ✨';
+/* zegar i slonce */
+function sunTimes(ms){
+ const d=new Date(ms),rad=Math.PI/180;
+ const day=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());
+ const n=(day-Date.UTC(d.getUTCFullYear(),0,0))/864e5;
+ const dec=-23.44*Math.cos(2*Math.PI*(n+10)/365)*rad,B=2*Math.PI*(n-81)/365;
+ const eot=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B);
+ const ha=Math.acos((Math.sin(-.833*rad)-Math.sin(LAT*rad)*Math.sin(dec))/(Math.cos(LAT*rad)*Math.cos(dec)))/rad;
+ const noon=day+(12-LON/15-eot/60)*36e5;
+ return[noon-ha/15*36e5,noon+ha/15*36e5];
 }
-setInterval(tick,500);tick();
+const curveY=p=>26-18*Math.sin(Math.PI*p);
+function curve(to){let s='';for(let i=0;i<=40;i++){const p=to*i/40;s+=(i?'L':'M')+(p*100).toFixed(2)+' '+curveY(p).toFixed(2);}return s;}
+$('track').setAttribute('d',curve(1));
+let showLeft=false;
+$('progress').onclick=()=>{showLeft=!showLeft;tick();};
+function tick(){
+ const now=Date.now()+offset;
+ $('clock').textContent=clockText(now,{second:'2-digit',hour12:false});
+ $('date').textContent=new Date(now).toLocaleDateString('pl-PL',{timeZone:TZ,weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',hourCycle:'h23'}).format(now));
+ $('greet').textContent=hour<5?'Dobrej nocy 🌙':hour<18?'Dzień dobry ☀️':'Dobry wieczór ✨';
+ const[rise,set]=sunTimes(now),isDay=now>=rise&&now<set;
+ let from=rise,to=set;
+ if(!isDay){
+  if(now<rise){from=sunTimes(now-864e5)[1];to=rise;}
+  else{from=set;to=sunTimes(now+864e5)[0];}
+ }
+ const p=Math.max(0,Math.min(1,(now-from)/(to-from)));
+ $('orb').className=isDay?'sun':'moon';
+ $('orb').style.left=p*100+'%';$('orb').style.top=(100-Math.sin(Math.PI*p)*100)+'%';
+ $('done').setAttribute('d',curve(p));
+ $('marker').style.left=p*100+'%';$('marker').style.top=curveY(p)+'px';
+ $('progress').classList.toggle('night',!isDay);
+ const m=Math.ceil((to-now)/6e4),left=Math.floor(m/60)+' h '+m%60+' min';
+ $('progText').textContent=showLeft?(isDay?'Do zmierzchu: ':'Do świtu: ')+left:(isDay?'Dzień: ':'Noc: ')+Math.floor(p*100)+'%'+(isDay?'':' · wschód za '+left);
+ const edge=Math.min(Math.abs(now-rise),Math.abs(now-set))<45*6e4;
+ $('scene').style.background=edge?'linear-gradient(#35397a,#d9668a,#ffb06b)':isDay?'linear-gradient(#2a7fd4,#8fd0f5)':'linear-gradient(#0d1533,#39456f)';
+ $('rise').textContent='🌅 Wschód '+clockText(rise);$('set').textContent='Zachód '+clockText(set)+' 🌇';
+}
+
+/* trend: porownanie z probka sprzed ok. 15-60 min, z histereza */
+const trendState={};
+function trend(id,now,old,limit){
+ const e=$(id),k=source+id;
+ if(now===null||old===null||old===undefined){e.textContent='';e.title='';return;}
+ const d=now-old;let s=trendState[k]||0;
+ if(d>limit)s=1;else if(d<-limit)s=-1;else if(Math.abs(d)<limit/2||d*s<0)s=0;
+ trendState[k]=s;
+ e.textContent=s>0?'↑':s<0?'↓':'→';
+ e.className='trend '+(s>0?'up':s<0?'down':'flat');
+ e.title=(d>0?'+':'')+d.toFixed(1);
+}
+let samples=[];
+function reference(key,hist){
+ // probki stacji co 10 min: trzecia od konca ma 20-30 min
+ if(hist&&hist.length>=2)return hist[Math.max(0,hist.length-3)];
+ const s=samples.find(x=>Date.now()-x.at>=15*6e4&&Date.now()-x.at<=60*6e4);
+ return s?s[key]:null;
+}
 
 function ring(id,frac,color){
  const e=$(id);
- e.style.strokeDashoffset=198*(1-Math.max(0,Math.min(1,frac)));
+ e.style.strokeDashoffset=198*(1-Math.max(.001,Math.min(1,frac)));
  e.style.stroke=e.style.color=color;
 }
-
-function chart(id,a,color,unit){
- const box=$(id),range=box.parentNode.querySelector('.range');
- const v=a.filter(x=>x!==null);
- if(v.length<2){
-  range.textContent='';
-  box.innerHTML='<div class="lbl">'+(mode==='live'?'Zbieram dane...':'Drugi punkt pojawi się po 10 minutach od startu')+'</div>';
-  return;
- }
- const lo=Math.min(...v),hi=Math.max(...v),min=lo-.5,max=hi+.5;
- const Y=y=>100-(y-min)/(max-min)*100;
+function chart(id,a,color,unit,note){
+ const box=$(id),range=box.parentNode.querySelector('.range'),v=a.filter(x=>x!==null);
+ if(v.length<2){range.textContent='';box.innerHTML='<div class="lbl">Zbieram dane...</div>';return;}
+ const lo=Math.min(...v),hi=Math.max(...v),min=lo-.5,max=hi+.5,Y=y=>100-(y-min)/(max-min)*100;
  let line='',area='',seg=[];
- const flush=()=>{
-  if(seg.length){
-   const p=seg.map(s=>s.join(' ')).join('L');
-   line+='M'+p;area+='M'+seg[0][0]+' 100L'+p+'L'+seg[seg.length-1][0]+' 100Z';
-  }
-  seg=[];
- };
- a.forEach((y,i)=>{if(y===null)flush();else seg.push([(i*300/(a.length-1)).toFixed(1),Y(y).toFixed(1)]);});
- flush();
- const marks=[hi,(hi+lo)/2,lo];
- box.innerHTML='<svg viewBox="0 0 300 100" preserveAspectRatio="none"><defs><linearGradient id="g'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+color+'" stop-opacity=".45"/><stop offset="1" stop-color="'+color+'" stop-opacity="0"/></linearGradient></defs>'
-  +marks.map(m=>'<path d="M0 '+Y(m)+'H300" stroke="#fff" stroke-opacity=".12" vector-effect="non-scaling-stroke"/>').join('')
-  +'<path d="'+area+'" fill="url(#g'+id+')"/><path d="'+line+'" fill="none" stroke="'+color+'" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>'
+ const flush=()=>{if(seg.length){const p=seg.map(s=>s.join(' ')).join('L');line+='M'+p;area+='M'+seg[0][0]+' 100L'+p+'L'+seg[seg.length-1][0]+' 100Z';}seg=[];};
+ a.forEach((y,i)=>{if(y===null)flush();else seg.push([(i*300/(a.length-1)).toFixed(1),Y(y).toFixed(1)]);});flush();
+ box.innerHTML='<svg viewBox="0 0 300 100" preserveAspectRatio="none"><defs><linearGradient id="g'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+color+'" stop-opacity=".45"/><stop offset="1" stop-color="'+color+'" stop-opacity="0"/></linearGradient></defs><path d="'+area+'" fill="url(#g'+id+')"/><path d="'+line+'" fill="none" stroke="'+color+'" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>'
   +[...new Set([hi,lo])].map(m=>'<span style="top:'+Y(m)+'%">'+m.toFixed(1)+unit+'</span>').join('');
- range.textContent=mode==='live'?'ostatnie '+a.length+' odczytów':'od '+Math.round((a.length-1)*10/6)/10+' h do teraz';
+ range.textContent=note;
 }
 
-function charts(){
- if(!last)return;
- chart('ct',mode==='live'?liveT:last.ht,'#ffb38a','°');
- chart('ch',mode==='live'?liveH:last.hh,'#8fe3ff','%');
+/* wyswietlanie aktywnego zrodla */
+function render(){
+ const isOut=source==='out',d=isOut?out:home,ok=isOut?outOk:homeOk;
+ const f=(x,u)=>x===null||x===undefined?'--':x.toFixed(1)+u;
+ $('sHome').classList.toggle('on',!isOut);$('sOut').classList.toggle('on',isOut);
+ document.querySelectorAll('.src').forEach(e=>e.textContent=isOut?'ZEWN.':'DOM');
+ const when=d&&d.at?clockText(d.at):'';
+ $('badge').className='badge'+(ok?'':' off');
+ $('badge').lastChild.textContent=(isOut?'ZEWN. / ':'DOM / ')+(ok?(isOut?'Warszawa':HOME_NAME):when?'z '+when:'brak');
+ for(const k of ['t','h','feel','dew','tmin','tmax'])$(k).textContent=f(d&&d[k],k==='h'?'%':'°');
+ document.querySelector('.minL').textContent=isOut?'Minimum 24 h':'Minimum od startu';
+ document.querySelector('.maxL').textContent=isOut?'Maksimum 24 h':'Maksimum od startu';
+ const t=d?d.t:null,h=d?d.h:null;
+ ring('rt',t===null?0:(isOut?(t+20)/60:t/40),t!==null&&t<18?'#5fc6ff':'#ff9a3d');
+ ring('rh',h===null?0:h/100,h!==null&&h<35?'#ffd166':'#52c7ff');
+ trend('tt',ok?t:null,!d?null:isOut?d.oldT:reference('t',d.ht),.3);
+ trend('th',ok?h:null,!d?null:isOut?d.oldH:reference('h',d.hh),2);
+ $('bLive').style.display=isOut?'none':'';
+ const live=mode==='live'&&!isOut;
+ $('bLive').classList.toggle('on',live);$('bDay').classList.toggle('on',!live);
+ const a=live?liveT:d?d.ht:[],b=live?liveH:d?d.hh:[];
+ const note=live?'ostatnie '+a.length+' odczytów':isOut?'ostatnie 24 h':'od '+(Math.max(0,a.length-1)/6).toFixed(1)+' h do teraz';
+ chart('ct',a,'#ffb07a','°',note);chart('ch',b,'#8fe3ff','%',note);
+ $('status').textContent=isOut?(ok?'Pogoda z modelu Open-Meteo, aktualizacja '+when:'Brak połączenia z serwisem pogody'+(when?', ostatni odczyt '+when:'')):homeStatus(when);
 }
-function setMode(m){
- mode=m;
- $('bLive').classList.toggle('on',m==='live');
- $('bDay').classList.toggle('on',m==='day');
- charts();
-}
-$('bLive').onclick=()=>setMode('live');
-$('bDay').onclick=()=>setMode('day');
-
-// slonce: wschod i zachod dla Warszawy (przyblizenie, ok. kilku minut)
-function sunTimes(d){
- const rad=Math.PI/180,lat=52.23,lon=21.01;
- const day=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());
- const n=(day-Date.UTC(d.getUTCFullYear(),0,0))/864e5;
- const dec=-23.44*Math.cos(2*Math.PI*(n+10)/365)*rad;
- const B=2*Math.PI*(n-81)/365;
- const eot=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B);
- const ha=Math.acos((Math.sin(-.833*rad)-Math.sin(lat*rad)*Math.sin(dec))/(Math.cos(lat*rad)*Math.cos(dec)))/rad;
- const noon=day+(12-lon/15-eot/60)*36e5;
- return[noon-ha/15*36e5,noon+ha/15*36e5];
-}
-function sky(){
- const now=Date.now()+offset,[rise,set]=sunTimes(new Date(now));
- const isDay=now>=rise&&now<set;
- let p;
- if(isDay)p=(now-rise)/(set-rise);
- else{const night=864e5-(set-rise);p=((now-set+864e5)%864e5)/night;}
- $('orb').className=isDay?'sun':'moon';
- $('orb').style.left=p*100+'%';
- $('orb').style.top=(100-Math.sin(Math.PI*p)*100)+'%';
- const edge=Math.min(Math.abs(now-rise),Math.abs(now-set))<45*6e4;
- const phase=edge?'dawn':isDay?'day':'night';
- $('scene').style.background={day:'linear-gradient(#2a7fd4,#8fd0f5)',dawn:'linear-gradient(#35397a,#d9668a,#ffb06b)',night:'linear-gradient(#050a1f,#26306b)'}[phase];
- for(const s of ['night','dawn','day'])$(s).classList.toggle('on',s===phase);
- const f=t=>new Date(t).toLocaleTimeString('pl-PL',{timeZone:TZ,hour:'2-digit',minute:'2-digit'});
- $('rise').textContent='🌅 Wschód '+f(rise);$('set').textContent='Zachód '+f(set)+' 🌇';
-}
-setInterval(sky,1000);sky();
-
-const FACTS=[
- 'Serial zadebiutował w telewizji NBC 22 września 1994 roku.',
- 'Powstało 10 sezonów i łącznie 236 odcinków.',
- 'Twórcami serialu są David Crane i Marta Kauffman.',
- 'Wśród roboczych tytułów były „Insomnia Cafe” i „Six of One”.',
- 'Akcja toczy się w Nowym Jorku, ale zdjęcia kręcono głównie w studiu Warner Bros. w Kalifornii.',
- 'Piosenkę z czołówki, „I\'ll Be There for You”, wykonuje zespół The Rembrandts.',
- 'Courteney Cox początkowo była rozważana do roli Rachel.',
- 'Szóstka głównych aktorów negocjowała stawki wspólnie i zarabiała po równo.',
- 'W dwóch ostatnich sezonach każde z szóstki dostawało milion dolarów za odcinek.',
- 'James Michael Tyler, czyli Gunther, umiał obsługiwać ekspres, co pomogło mu dostać tę pracę.',
- 'Budynek pokazywany jako dom bohaterów stoi na rogu Grove i Bedford Street w Nowym Jorku.',
- 'W 2002 roku serial zdobył nagrodę Emmy dla najlepszego serialu komediowego.',
- 'Matt LeBlanc wspominał, że przed tą rolą zostało mu zaledwie 11 dolarów.'
-];
-let fact=Math.floor(Math.random()*FACTS.length);
-$('tip').textContent=FACTS[fact];
-function nextFact(){
- $('tip').classList.add('out');
- setTimeout(()=>{fact=(fact+1)%FACTS.length;$('tip').textContent=FACTS[fact];$('tip').classList.remove('out');},400);
-}
-let factTimer=setInterval(nextFact,15000);
-$('trivia').onclick=()=>{clearInterval(factTimer);nextFact();factTimer=setInterval(nextFact,15000);};
-
-
-function show(d){
- last=d;
- const f=(x,u)=>x===null?'--':x.toFixed(1)+u;
- $('t').textContent=f(d.t,'°');$('h').textContent=f(d.h,'%');
- $('feel').textContent=f(d.feel,'°');$('dew').textContent=f(d.dew,'°');
- $('tmin').textContent=f(d.tmin,'°');$('tmax').textContent=f(d.tmax,'°');
- liveT.push(d.t);liveH.push(d.h);
- if(liveT.length>60){liveT.shift();liveH.shift();}
- if(d.t!==null){
-  ring('rt',d.t/40,d.t<18?'#6ecbff':d.t<=26?'#7dffb0':'#ff8a65');
-  ring('rh',d.h/100,d.h<35?'#ffd166':d.h<=65?'#7dffb0':'#6ecbff');
+function onHome(d,fresh){
+ d.at=d.epoch?d.epoch*1000:Date.now();
+ home=d;homeOk=fresh&&d.t!==null;
+ if(homeOk){
+  liveT.push(d.t);liveH.push(d.h);if(liveT.length>60){liveT.shift();liveH.shift();}
+  const last=samples[samples.length-1];
+  if(!last||Date.now()-last.at>=6e4){samples.push({at:Date.now(),t:d.t,h:d.h});samples=samples.filter(x=>Date.now()-x.at<=60*6e4);}
+  store.set('home',d);
  }
- charts();
+ render();
 }
 
-let online=false;
-function status(){
- const age=last&&last.epoch?Math.max(0,Math.round(Date.now()/1000-last.epoch)):null;
- const ok=online&&last&&(age===null||age<45);
- $('foot').className=ok?'':'off';
- $('status').textContent=!key?'Brakuje kodu: dopisz #TwojKod na końcu adresu'
-  :!online?'Łączenie z internetem...'
-  :!last?'Czekam na stację (sprawdź kod i zasilanie)'
-  :ok?'Stacja online'
-  :'Stacja milczy, ostatni odczyt '+(age<3600?Math.round(age/60)+' min':Math.round(age/3600)+' h')+' temu';
+async function loadOut(){
+ try{
+  const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+LAT+'&longitude='+LON+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,dew_point_2m&hourly=temperature_2m,relative_humidity_2m&past_days=1&forecast_days=1&timeformat=unixtime');
+  if(!r.ok)throw 0;
+  const j=await r.json(),c=j.current,q=j.hourly;
+  const idx=q.time.map((x,i)=>i).filter(i=>q.time[i]<=c.time).slice(-24);
+  const ht=idx.map(i=>q.temperature_2m[i]),hh=idx.map(i=>q.relative_humidity_2m[i]);
+  const hourAgo=q.time.reduce((best,x,i)=>Math.abs(x-(c.time-3600))<Math.abs(q.time[best]-(c.time-3600))?i:best,0);
+  out={t:c.temperature_2m,h:c.relative_humidity_2m,feel:c.apparent_temperature,dew:c.dew_point_2m,
+   tmin:Math.min(...ht,c.temperature_2m),tmax:Math.max(...ht,c.temperature_2m),ht,hh,oldT:q.temperature_2m[hourAgo],oldH:q.relative_humidity_2m[hourAgo],at:c.time*1000};
+  outOk=true;store.set('out',out);
+ }catch(e){outOk=false;}
+ render();
 }
+$('sHome').onclick=()=>{source='home';store.set('source',source);render();};
+$('sOut').onclick=()=>{source='out';store.set('source',source);render();loadOut();};
+$('bLive').onclick=()=>{mode='live';render();};
+$('bDay').onclick=()=>{mode='day';render();};
 
+/* ciekawostki */
+const FACTS={
+'Film/Seriale':["„Przyjaciele” zadebiutowali w NBC 22 września 1994 roku.", "Ostatni odcinek wyemitowano w USA 6 maja 2004 roku.", "Serial ma 10 sezonów i łącznie 236 odcinków.", "Finał serialu oglądało w USA ponad 52 miliony widzów.", "Twórcami serialu są David Crane i Marta Kauffman.", "Trzecim producentem wykonawczym obok twórców był Kevin S. Bright.", "Crane i Kauffman poznali się na uniwersytecie Brandeis.", "Przed „Przyjaciółmi” Crane i Kauffman stworzyli serial „Dream On”.", "Pierwszy zarys serialu nosił tytuł „Insomnia Cafe” i miał kilka stron.", "Jednym z roboczych tytułów był „Six of One”.", "Serial mógł się też nazywać „Friends Like Us”.", "Pilot i wiele wczesnych odcinków reżyserował James Burrows, współtwórca „Zdrówka”.", "Serial powstał dla Warner Bros. Television.", "NBC emitowało serial w czwartkowe wieczory.", "W pierwszym sezonie serial nadawano o 20:30, tuż po „Szaleję za tobą”.", "Tytuły odcinków w oryginale zaczynają się zwykle od „The One”.", "Cała szóstka głównych aktorów występuje we wszystkich 236 odcinkach.", "Zdjęcia kręcono w studiu Warner Bros. w Burbank w Kalifornii.", "Od drugiego sezonu domem serialu był plan zdjęciowy Stage 24.", "Stage 24 nazywa się dziś „The Friends Stage”.", "Odcinki nagrywano z udziałem publiczności liczącej około 300 osób.", "Nagranie jednego odcinka potrafiło trwać około pięciu godzin.", "Przed nagraniem obsada miała zwyczaj zbierać się w kółku.", "Przed premierą reżyser James Burrows zabrał obsadę do Las Vegas.", "Fontanna z czołówki stoi na terenie Warner Bros., a nie w Nowym Jorku.", "Budynek bohaterów pokazywany z zewnątrz stoi na rogu Grove i Bedford w Nowym Jorku.", "Część odcinków czwartego sezonu nakręcono w Londynie.", "Odcinek „The One Where No One's Ready” powstał w jednym wnętrzu, by oszczędzić pieniądze.", "Piosenkę z czołówki wykonuje zespół The Rembrandts.", "Tytuł piosenki z czołówki to „I'll Be There for You”.", "Muzykę do piosenki z czołówki współtworzył Michael Skloff.", "Przy piosence z czołówki pracowała też Allee Willis.", "Początkowo w czołówce rozważano utwór „Shiny Happy People” zespołu R.E.M.", "Po sukcesie czołówki The Rembrandts nagrali dłuższą wersję piosenki.", "Fioletowe ściany mieszkania Moniki to pomysł scenografa Johna Shaffnera.", "Wystrój mieszkania Moniki kompletował Greg Grande, m.in. na pchlich targach.", "Pomarańczową kanapę z Central Perk znaleziono w piwnicy magazynu Warner Bros.", "Zielony fotel z Central Perk także pochodził z tej piwnicy.", "Żółta ramka wokół wizjera to według popularnej relacji rama po stłuczonym lusterku.", "Numer mieszkania Moniki zmieniono z 5 na 20, by pasował do wyższego piętra.", "Mieszkanie Joeya i Chandlera zmieniło numer z 4 na 19.", "Duże mieszkanie Moniki serial tłumaczy czynszem regulowanym.", "Na drzwiach u Joeya i Chandlera wisiała tabliczka do rysowania Magna Doodle.", "Nazwa Central Perk to gra słów z Central Park.", "Scenografię Central Perk można oglądać podczas wycieczki po studiu Warner Bros.", "Ross jest paleontologiem i pracuje w muzeum.", "Monica jest szefową kuchni.", "Na początku serialu Rachel zaczyna pracę jako kelnerka.", "Joey jest aktorem.", "Phoebe pracuje jako masażystka.", "Najsłynniejsza piosenka Phoebe to „Smelly Cat”.", "Monica jest młodszą siostrą Rossa.", "Znakiem rozpoznawczym Moniki jest zamiłowanie do porządku.", "Chandler słynie z sarkastycznych żartów.", "To, czym dokładnie Chandler zajmuje się w pracy, jest w serialu stałym żartem.", "Popisowe powitanie Joeya to „How you doin'?”.", "Joey ma pluszowego pingwina imieniem Hugsy.", "Phoebe ma siostrę bliźniaczkę Ursulę, również graną przez Lisę Kudrow.", "Ursula pojawiła się najpierw w serialu „Szaleję za tobą”.", "Małpkę Marcela grała samica imieniem Katie.", "Jennifer Aniston urodziła się 11 lutego 1969 roku.", "Courteney Cox urodziła się 15 czerwca 1964 roku w Birmingham w Alabamie.", "Lisa Kudrow urodziła się 30 lipca 1963 roku.", "Matt LeBlanc urodził się 25 lipca 1967 roku.", "Matthew Perry urodził się 19 sierpnia 1969 roku.", "David Schwimmer urodził się 2 listopada 1966 roku w Nowym Jorku.", "Courteney Cox jest o dwa lata starsza od Davida Schwimmera, choć gra jego młodszą siostrę.", "Courteney Cox początkowo rozważano do roli Rachel.", "Cox wystąpiła wcześniej w teledysku Bruce'a Springsteena „Dancing in the Dark”.", "W 1994 roku Cox zagrała też w filmie „Ace Ventura: Psi detektyw”.", "Lisa Kudrow studiowała biologię w Vassar College.", "Kudrow występowała w grupie improwizacyjnej The Groundlings.", "Kudrow miała grać Roz we „Frasierze”, ale zastąpiono ją inną aktorką.", "David Schwimmer studiował na Northwestern University.", "Schwimmer jest współzałożycielem Lookingglass Theatre w Chicago.", "Rolę Rossa pisano z myślą o Davidzie Schwimmerze.", "David Schwimmer wyreżyserował 10 odcinków serialu.", "Matthew Perry jako junior dobrze grał w tenisa.", "Perry dorastał częściowo w Ottawie w Kanadzie.", "W 2022 roku Perry wydał wspomnienia „Friends, Lovers, and the Big Terrible Thing”.", "Jennifer Aniston uczyła się w nowojorskim liceum artystycznym LaGuardia.", "Ojciec Aniston, John Aniston, grał w serialu „Dni naszego życia”.", "Ojcem chrzestnym Aniston był aktor Telly Savalas.", "Modną fryzurę „na Rachel” stworzył stylista Chris McMillan.", "Aniston przyznawała, że fryzura „na Rachel” była trudna do ułożenia.", "Matt LeBlanc wspominał, że przed tą rolą zostało mu zaledwie 11 dolarów.", "O rolę Joeya starał się też Hank Azaria.", "W pierwszym sezonie główni aktorzy dostawali około 22 500 dolarów za odcinek.", "Szóstka aktorów negocjowała stawki wspólnie.", "W dwóch ostatnich sezonach każde z szóstki dostawało milion dolarów za odcinek.", "W 2002 roku serial zdobył Emmy dla najlepszego serialu komediowego.", "Jennifer Aniston dostała Emmy za rolę Rachel w 2002 roku.", "Lisa Kudrow dostała Emmy za rolę Phoebe w 1998 roku.", "Aniston otrzymała też za tę rolę Złoty Glob.", "Bruce Willis dostał Emmy za gościnny występ w serialu.", "Christina Applegate także dostała Emmy za gościnny występ.", "Bruce Willis oddał honorarium na cele charytatywne po przegranym zakładzie z Perrym.", "Gościnnie w serialu wystąpił Brad Pitt.", "W jednym z odcinków pojawiła się Julia Roberts.", "W serialu gościnnie zagrał George Clooney.", "Tom Selleck zagrał w serialu Richarda.", "Reese Witherspoon zagrała jedną z sióstr Rachel.", "Robin Williams i Billy Crystal pojawili się razem w jednej scenie w Central Perk.", "W serialu można zobaczyć Danny'ego DeVito.", "Gościnnie pojawił się też Ben Stiller.", "W obsadzie gościnnej znalazła się Susan Sarandon.", "W serialu wystąpił Hugh Laurie, znany później jako doktor House.", "Paul Rudd pojawia się w późniejszych sezonach.", "Rodziców Rossa i Moniki grają Elliott Gould i Christina Pickles.", "Matkę Rachel gra Marlo Thomas.", "Charakterystyczny śmiech Janice to pomysł aktorki Maggie Wheeler.", "Gunthera grał James Michael Tyler, który umiał obsługiwać ekspres.", "Gunther przez dłuższy czas nie miał w serialu nawet imienia.", "Aktor grający „brzydkiego nagiego faceta”, Jon Haugen, długo pozostawał nieznany.", "Po zakończeniu zdjęć aktorzy dostali na pamiątkę kawałek chodnika sprzed Central Perk.", "Specjalny odcinek „Friends: The Reunion” miał premierę 27 maja 2021 roku.", "Spotkanie obsady z 2021 roku prowadził James Corden.", "Reżyserem „Friends: The Reunion” był Ben Winston."],
+'Nauka':[
+ 'Światło ze Słońca dociera na Ziemię w około 8 minut i 20 sekund.',
+ 'Woda ma największą gęstość w temperaturze około 4°C.',
+ 'Ośmiornica ma trzy serca.',
+ 'Doba gwiazdowa na Wenus trwa dłużej niż jej rok.',
+ 'Dorosły człowiek ma zwykle 206 kości.',
+ 'Dźwięk rozchodzi się w wodzie około cztery razy szybciej niż w powietrzu.',
+ 'Kanał pioruna może być kilka razy gorętszy niż powierzchnia Słońca.',
+ 'Maria Skłodowska-Curie dostała dwie Nagrody Nobla: z fizyki i z chemii.'],
+'Historia':[
+ 'Uniwersytet Jagielloński założono w 1364 roku.',
+ 'Bitwa pod Grunwaldem odbyła się 15 lipca 1410 roku.',
+ 'Konstytucja 3 maja została uchwalona w 1791 roku.',
+ 'Kolumna Zygmunta stanęła w Warszawie w 1644 roku.',
+ 'Wieżę Eiffla ukończono w 1889 roku.',
+ 'Pierwsi ludzie stanęli na Księżycu w lipcu 1969 roku.',
+ 'Kleopatrze było bliżej w czasie do lądowania na Księżycu niż do budowy Wielkiej Piramidy.',
+ 'Mur berliński upadł 9 listopada 1989 roku.'],
+'Technika':[
+ 'Pierwszą stronę WWW stworzył Tim Berners-Lee w CERN.',
+ 'Nazwa Bluetooth pochodzi od przydomka duńskiego króla Haralda Sinozębego.',
+ 'Kod QR opracowała w 1994 roku japońska firma Denso Wave.',
+ 'Pierwszy SMS, wysłany w 1992 roku, zawierał świąteczne życzenia.',
+ 'Tranzystor wynaleziono w 1947 roku w Bell Labs.',
+ 'Komputer pokładowy Apollo miał około 4 KB RAM, a ESP32 ma około 520 KB.',
+ 'Piksele OLED świecą same, więc czerń nie wymaga podświetlenia.',
+ 'DHT22 mierzy wilgotność czujnikiem pojemnościowym.']};
+const CATS=['Wszystkie',...Object.keys(FACTS),'★ Ulubione'];
+let cat=store.get('cat','Wszystkie'),favs=store.get('favs',[]),fact='',timer;
+if(!CATS.includes(cat))cat='Wszystkie';
+const pool=()=>cat==='Wszystkie'?Object.values(FACTS).flat():cat==='★ Ulubione'?favs:FACTS[cat];
+function paintFav(){$('fav').textContent=favs.includes(fact)?'★':'☆';$('fav').classList.toggle('on',favs.includes(fact));}
+function showFact(){
+ const p=pool(),others=p.filter(x=>x!==fact);
+ fact=others.length?others[Math.random()*others.length|0]:p[0]||'';
+ const c=Object.keys(FACTS).find(k=>FACTS[k].includes(fact));
+ $('factTitle').textContent=(c==='Film/Seriale'?'Ciekawostka o „Przyjaciołach”':c?'Ciekawostka · '+c:'Ulubione')+' · kliknij po następną';
+ $('tip').textContent=fact||'Nie masz jeszcze ulubionych. Stuknij ☆ przy ciekawostce.';
+ $('fav').disabled=!fact;paintFav();$('tip').classList.remove('out');
+}
+function nextFact(){$('tip').classList.add('out');setTimeout(showFact,350);}
+function restart(){clearInterval(timer);timer=setInterval(nextFact,15000);}
+for(const name of CATS){
+ const b=document.createElement('button');b.textContent=name;b.classList.toggle('on',name===cat);
+ b.onclick=()=>{cat=name;store.set('cat',cat);[...$('pills').children].forEach(x=>x.classList.toggle('on',x===b));showFact();restart();};
+ $('pills').appendChild(b);
+}
+$('factBox').onclick=()=>{nextFact();restart();};
+$('fav').onclick=()=>{favs=favs.includes(fact)?favs.filter(x=>x!==fact):[...favs,fact];store.set('favs',favs);paintFav();restart();};
+
+/* gwiazdki w tle */
+const c=$('fx'),x=c.getContext('2d');let W,H,P=[];
+function size(){W=c.width=innerWidth;H=c.height=innerHeight;P=Array.from({length:Math.min(90,W/12|0)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.7+.4,p:Math.random()*6}));}
+addEventListener('resize',size);size();
+(function draw(ms){x.clearRect(0,0,W,H);x.fillStyle='#fff';for(const p of P){x.globalAlpha=.15+.6*Math.abs(Math.sin((ms||0)/900+p.p));x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();}requestAnimationFrame(draw);})();
+
+/* odblask szkla podazajacy za palcem lub kursorem */
+addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.card');if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty('--x',e.clientX-r.left+'px');c.style.setProperty('--y',e.clientY-r.top+'px');});
+
+const HOME_NAME='Zdalny';
 const key=decodeURIComponent(location.hash.slice(1));
+let online=false;
+function homeStatus(when){
+ if(!key)return 'Brakuje kodu: dopisz #TwojKod na końcu adresu';
+ if(!online)return 'Łączenie z internetem...';
+ if(homeOk)return 'Stacja online';
+ return when?'Stacja milczy, ostatni odczyt '+when:'Czekam na stację (sprawdź kod i zasilanie)';
+}
 addEventListener('hashchange',()=>location.reload());
 if(key&&window.mqtt){
  const client=mqtt.connect('wss://broker.hivemq.com:8884/mqtt');
- client.on('connect',()=>{online=true;client.subscribe('stacja-pogodowa/'+key);status();});
- client.on('close',()=>{online=false;status();});
- client.on('message',(_,msg)=>{try{show(JSON.parse(msg.toString()));status();}catch(e){}});
+ client.on('connect',()=>{online=true;client.subscribe('stacja-pogodowa/'+key);render();});
+ client.on('close',()=>{online=false;homeOk=false;render();});
+ client.on('message',(_,msg)=>{try{const d=JSON.parse(msg.toString());onHome(d,!d.epoch||Date.now()/1000-d.epoch<45);}catch(e){}});
 }
-setInterval(status,5000);status();
+setInterval(()=>{if(homeOk&&Date.now()-home.at>45000){homeOk=false;render();}},5000);
 
-const c=$('fx'),x=c.getContext('2d');
-let W,H,P=[];
-function size(){
- W=c.width=innerWidth;H=c.height=innerHeight;
- P=Array.from({length:Math.min(110,W/11|0)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.7+.4,v:Math.random()*.25+.05,p:Math.random()*6}));
-}
-addEventListener('resize',size);size();
-(function draw(ms){
- x.clearRect(0,0,W,H);
- for(const p of P){
-  p.y-=p.v;if(p.y<0){p.y=H;p.x=Math.random()*W;}
-  x.globalAlpha=.2+.55*Math.abs(Math.sin((ms||0)/900+p.p));
-  x.fillStyle=hour>=6&&hour<19?'#fff3b0':'#fff';
-  x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();
- }
- requestAnimationFrame(draw);
-})();
+showFact();restart();tick();render();loadOut();
+setInterval(tick,1000);setInterval(loadOut,6e5);
 </script>
 </body>
 </html>
